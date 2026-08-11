@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2025년 월별 교통사고 및 사망자 통계 분석 보고서</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        body { font-family: 'Pretendard', sans-serif; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans pb-12">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white pt-8 pb-24 px-6 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+            <div class="absolute top-[-10%] right-[-5%] w-96 h-96 rounded-full bg-red-500 blur-3xl"></div>
+            <div class="absolute bottom-[-10%] left-[-5%] w-64 h-64 rounded-full bg-blue-500 blur-3xl"></div>
+        </div>
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="flex justify-between items-center mb-6">
+                <div class="inline-block px-3 py-1 bg-slate-800 text-red-400 text-xs font-semibold rounded-full border border-slate-700">
+                    2025 교통안전 데이터 분석 리포트
+                </div>
+                <a 
+                    href="../index.html" 
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold rounded-lg border border-slate-700 transition-colors shadow-sm"
+                >
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    홈으로 이동
+                </a>
+            </div>
+
+            <h1 class="text-3xl md:text-4xl font-bold mb-4 tracking-tight">2025년 월별 교통사고 및 사망자 통계 분석 보고서</h1>
+            <p class="text-slate-300 max-w-2xl text-sm md:text-base leading-relaxed">
+                하반기 사고 집중 경향 및 월별 사고 빈도 대비 치사율 패턴을 다각도로 분석하여 효과적인 교통안전 대책을 수립합니다.
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 -mt-12 relative z-20">
+        
+        <!-- Summary Stat Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100 flex items-center gap-4 transition-transform hover:-translate-y-1 hover:shadow-md">
+                <div class="p-4 rounded-lg bg-blue-500 bg-opacity-10 text-blue-600">
+                    <i data-lucide="car" class="w-8 h-8"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium text-slate-500">총 사고 발생 건수</h3>
+                    <div class="text-2xl font-bold text-slate-800 my-1">193,889건</div>
+                    <p class="text-xs text-slate-500">연간 누적 데이터</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100 flex items-center gap-4 transition-transform hover:-translate-y-1 hover:shadow-md">
+                <div class="p-4 rounded-lg bg-red-500 bg-opacity-10 text-red-600">
+                    <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium text-slate-500">총 사망자 수</h3>
+                    <div class="text-2xl font-bold text-slate-800 my-1">2,549명</div>
+                    <p class="text-xs text-slate-500">연간 누적 인명 피해</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100 flex items-center gap-4 transition-transform hover:-translate-y-1 hover:shadow-md">
+                <div class="p-4 rounded-lg bg-amber-500 bg-opacity-10 text-amber-600">
+                    <i data-lucide="trending-up" class="w-8 h-8"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium text-slate-500">최고 치사율 (CFR)</h3>
+                    <div class="text-2xl font-bold text-slate-800 my-1">1.56%</div>
+                    <p class="text-xs text-slate-500">8월 (사망자 259명)</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100 flex items-center gap-4 transition-transform hover:-translate-y-1 hover:shadow-md">
+                <div class="p-4 rounded-lg bg-indigo-500 bg-opacity-10 text-indigo-600">
+                    <i data-lucide="calendar" class="w-8 h-8"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium text-slate-500">최다 사고 발생 월</h3>
+                    <div class="text-2xl font-bold text-slate-800 my-1">7월 (17,811건)</div>
+                    <p class="text-xs text-slate-500">하반기 사고 급증 시작점</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-white rounded-t-xl shadow-sm border-b border-slate-200 flex overflow-x-auto hide-scrollbar">
+            <button onclick="switchTab('overview')" id="btn-overview" class="tab-btn flex items-center whitespace-nowrap px-6 py-4 text-sm font-medium transition-colors border-b-2 border-slate-900 text-slate-900 bg-slate-50">
+                <i data-lucide="file-text" class="w-4 h-4 mr-2"></i> 종합 요약 및 차트
+            </button>
+            <button onclick="switchTab('details')" id="btn-details" class="tab-btn flex items-center whitespace-nowrap px-6 py-4 text-sm font-medium transition-colors border-b-2 border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50">
+                <i data-lucide="list-ordered" class="w-4 h-4 mr-2"></i> 월별 상세 분석
+            </button>
+            <button onclick="switchTab('insights')" id="btn-insights" class="tab-btn flex items-center whitespace-nowrap px-6 py-4 text-sm font-medium transition-colors border-b-2 border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50">
+                <i data-lucide="shield-alert" class="w-4 h-4 mr-2"></i> 주요 발견 및 정책 제언
+            </button>
+        </div>
+
+        <!-- Tab Content Containers -->
+        <div class="bg-white p-6 md:p-8 rounded-b-xl shadow-sm border border-t-0 border-slate-200 min-h-[500px]">
+            
+            <!-- TAB 1: OVERVIEW & CHARTS -->
+            <div id="tab-overview" class="tab-content animate-in fade-in duration-500">
+                <div class="mb-10">
+                    <h2 class="text-2xl font-bold text-slate-800 mb-4 border-l-4 border-slate-900 pl-4">2025년 월별 사고 건수 및 사망자 현황 시각화</h2>
+                    <p class="text-slate-600 mb-6 leading-relaxed">
+                        월별 사고 발생 건수(막대그래프)와 사망자 수(선 그래프)를 비교하여 빈도와 치명도의 상관관계를 한눈에 파악할 수 있습니다.
+                    </p>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                        <div class="bg-slate-50 p-6 rounded-xl border border-slate-100">
+                            <h3 class="font-bold text-slate-800 mb-3 flex items-center"><i data-lucide="bar-chart-2" class="w-5 h-5 mr-2 text-blue-600"></i> 월별 사고 발생 건수 (내림차순)</h3>
+                            <div class="h-[300px] relative">
+                                <canvas id="monthlyAccidentChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-6 rounded-xl border border-slate-100">
+                            <h3 class="font-bold text-slate-800 mb-3 flex items-center"><i data-lucide="trending-up" class="w-5 h-5 mr-2 text-red-600"></i> 월별 치사율(CFR %) 비교</h3>
+                            <div class="h-[300px] relative">
+                                <canvas id="monthlyCfrChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-xl p-6 border border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">월별 데이터 요약 비교표</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                                    <tr>
+                                        <th class="px-4 py-3">사고 순위</th>
+                                        <th class="px-4 py-3">월</th>
+                                        <th class="px-4 py-3 text-right">사고 건수</th>
+                                        <th class="px-4 py-3 text-right">사망자 수</th>
+                                        <th class="px-4 py-3 text-right">치사율 (CFR)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="summaryTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: DETAILED ANALYSIS -->
+            <div id="tab-details" class="tab-content hidden animate-in fade-in duration-500">
+                <h2 class="text-2xl font-bold text-slate-800 mb-4 border-l-4 border-blue-600 pl-4">사고 발생 건수 순위별 상세 분석</h2>
+                <p class="text-slate-600 mb-8">
+                    사고 발생 빈도가 높은 달부터 순차적으로 일별 특징과 데이터 시사점을 제공합니다.
+                </p>
+
+                <div id="detailedCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- TAB 3: INSIGHTS & RECOMMENDATIONS -->
+            <div id="tab-insights" class="tab-content hidden animate-in fade-in duration-500">
+                <h2 class="text-2xl font-bold text-slate-800 mb-6 border-l-4 border-red-600 pl-4">데이터 기반 주요 발견 및 정책 제언</h2>
+                
+                <div class="space-y-6">
+                    <div class="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
+                        <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center">
+                            <i data-lucide="alert-circle" class="w-6 h-6 text-red-600 mr-2"></i> 
+                            최고 위험 구간의 이원화 (빈도 vs 대형사고)
+                        </h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            사고 발생 건수는 <strong>7월(17,811건)</strong>이 가장 높지만, 사망자 수와 치사율은 <strong>8월(259명, 1.56%)</strong>에 정점을 찍었습니다. 이는 8월에 발생하는 사고가 타 시기에 비해 대형 사고로 이어질 가능성이 통계적으로 더 높음을 시사합니다.
+                        </p>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
+                        <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center">
+                            <i data-lucide="calendar" class="w-6 h-6 text-blue-600 mr-2"></i> 
+                            날짜별·시기별 집중도 분석
+                        </h3>
+                        <p class="text-slate-600 leading-relaxed mb-4">
+                            연간 모든 일자별 합계 데이터를 분석했을 때, <strong>10일(총 106명)</strong>과 <strong>11일(총 101명)</strong>의 사망자 수 합계가 가장 높게 나타났습니다. 또한 연간 사고 건수 합계 기준으로는 <strong>10일(총 6,701건)</strong>에 사고가 가장 많이 집중되었습니다.
+                        </p>
+                        <p class="text-slate-600 leading-relaxed">
+                            12월 24일(756건)과 11월 18일(718건) 등 특정 일자에 사고가 집중적으로 발생하는 데이터 특성을 확인하였으며, 이 시기의 집중적인 안전 관리가 필요합니다.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900 text-white p-6 md:p-8 rounded-xl shadow-lg mt-8">
+                        <h3 class="text-2xl font-bold mb-4">결론 및 안전 대책 제언</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+                            <div>
+                                <h4 class="text-lg font-semibold text-blue-400 mb-2 border-b border-slate-700 pb-2">빈도 억제 전략</h4>
+                                <p class="text-slate-300 text-sm leading-relaxed">
+                                    사고 빈도가 급증하는 <strong>7월 ~ 11월 사이</strong>를 특별 교통안전 주간으로 지정하여, 주요 도심 및 혼잡 구간의 법규 위반 단속을 강화하고 사고 빈도를 억제해야 합니다.
+                                </p>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-red-400 mb-2 border-b border-slate-700 pb-2">대형사고 방지 전략</h4>
+                                <p class="text-slate-300 text-sm leading-relaxed">
+                                    최고 치사율을 기록한 <strong>8월 휴가철</strong> 및 <strong>월 중순(10일~11일), 월말 특정일</strong>의 대형 교통사고 예방을 위한 과속 단속, 졸음운전 경고 캠페인 등 맞춤형 대책이 필수적입니다.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+    
+    <footer class="text-center text-slate-500 text-sm mt-12 pb-8">
+        &copy; 2025 교통사고 및 사망자 통계 분석 보고서. All Data Analyzed.
+    </footer>
+
+    <!-- Application Script -->
+    <script>
+        // --- Data Constants ---
+        const trafficData = [
+            { rank: 1, month: '07월', accidents: 17811, deaths: 237, cfr: 1.33, dailyFeature: '7월 10일과 11일에 각각 13명의 사망자가 발생하며 해당 월 내 일일 최고 사망자 수를 기록했습니다.', implication: '연간 최다 사고 발생 달이나, 치사율은 전체 평균 수준을 유지하고 있어 사고 빈도 관리 위주의 대책이 필요합니다.' },
+            { rank: 2, month: '11월', accidents: 17442, deaths: 249, cfr: 1.43, dailyFeature: '11월 18일 하루 동안 718건의 사고가 집중적으로 발생하여 연간 매우 높은 일일 사고 밀도를 보였습니다.', implication: '사고 발생 건수는 2위이지만 사망자 수 또한 2위를 기록하며 사고 빈도와 치명도가 모두 높은 위험 구간입니다.' },
+            { rank: 3, month: '09월', accidents: 17430, deaths: 233, cfr: 1.34, dailyFeature: '9월 24일 13명, 12일 11명의 사망자가 발생하는 등 특정 일자에 인명 피해가 집중되었습니다.', implication: '11월과 근소한 차이로 사고 발생량 3위를 기록하며 하반기 사고 급증의 시작점을 나타냅니다.' },
+            { rank: 4, month: '12월', accidents: 17161, deaths: 196, cfr: 1.14, dailyFeature: '12월 24일에 756건의 사고가 발생하여 연간 일일 최다 사고 발생 건수를 기록했습니다.', implication: '사고 건수는 상위권(4위)이나 치사율은 1.14%로, 타 상위권 달에 비해 상대적으로 낮은 치명도를 보입니다.' },
+            { rank: 5, month: '10월', accidents: 17114, deaths: 242, cfr: 1.41, dailyFeature: '10월 18일에만 15명의 사망자가 발생하여 해당 월은 물론 연간 통계에서도 눈에 띄는 치명적 수치를 보였습니다.', implication: '1.4%대의 높은 치사율을 기록하고 있어 중대 사고 예방을 위한 통제 노력이 요구됩니다.' },
+            { rank: 6, month: '08월', accidents: 16651, deaths: 259, cfr: 1.56, dailyFeature: '8월 14일과 16일에 각각 13명의 사망자가 발생하는 등 중순 이후 인명 피해 규모가 컸습니다.', implication: '사고 건수 순위는 6위로 중간 수준이나, 연간 최다 사망자 수와 최고 치사율(1.56%)을 기록한 가장 치명적인 달입니다.' },
+            { rank: 7, month: '04월', accidents: 16385, deaths: 177, cfr: 1.08, dailyFeature: '4월 24일 11명, 10일 9명의 사망자가 발생하는 등 월말과 중순에 피해가 분산되었습니다.', implication: '연간 모든 월 중에서 가장 낮은 치사율(1.08%)을 보이며, 사고 빈도 대비 인명 피해가 적은 편입니다.' },
+            { rank: 8, month: '05월', accidents: 16344, deaths: 199, cfr: 1.22, dailyFeature: '5월 23일에 13명의 사망자가 기록되어 해당 월 전체 사망자의 약 6.5%가 하루에 집중되었습니다.', implication: '4월과 사고 규모는 유사하나 치사율은 0.14%p 가량 소폭 상승한 결과를 보입니다.' },
+            { rank: 9, month: '06월', accidents: 16175, deaths: 211, cfr: 1.30, dailyFeature: '6월 10일 12명, 18일 12명의 사망자가 발생하는 등 특정 시기에 인명 피해 밀도가 높았습니다.', implication: '1.3%의 치사율을 기록하며 연간 평균 수준의 사고 치명도를 유지하고 있습니다.' },
+            { rank: 10, month: '03월', accidents: 14620, deaths: 203, cfr: 1.39, dailyFeature: '3월 15일에 12명, 24일에 14명의 사망자가 기록되었습니다.', implication: '전체 사고 건수는 하위권이나 치사율은 1.39%로 상위권인 7월, 9월보다 높게 나타나 주의가 필요한 구간입니다.' },
+            { rank: 11, month: '01월', accidents: 13740, deaths: 185, cfr: 1.35, dailyFeature: '1월 21일에 12명의 사망자가 발생하며 연초 시점의 최고 인명 피해를 기록했습니다.', implication: '사고 빈도는 연간 두 번째로 낮으나, 사고당 치명도는 0.1%p~0.2%p 가량 타 중위권 달보다 높습니다.' },
+            { rank: 12, month: '02월', accidents: 13016, deaths: 158, cfr: 1.21, dailyFeature: '2월 26일 하루 동안 14명의 사망자가 발생하여 사고 빈도 대비 인명 피해가 특정 일자에 극도로 집중되었습니다.', implication: '연간 사고 건수와 사망자 수가 가장 적은 달로 분석되었습니다.' }
+        ];
+
+        // --- State Control & Navigation ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-slate-900', 'text-slate-900', 'bg-slate-50');
+                btn.classList.add('border-transparent', 'text-slate-500');
+            });
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.add('border-slate-900', 'text-slate-900', 'bg-slate-50');
+            activeBtn.classList.remove('border-transparent', 'text-slate-500');
+        }
+
+        // --- Render Content ---
+        function renderContent() {
+            // Summary Table
+            const tbody = document.getElementById('summaryTableBody');
+            tbody.innerHTML = trafficData.map(item => `
+                <tr class="border-b border-slate-100 hover:bg-slate-50 last:border-0">
+                    <td class="px-4 py-3 font-semibold text-slate-700">${item.rank}위</td>
+                    <td class="px-4 py-3 font-medium text-slate-800">${item.month}</td>
+                    <td class="px-4 py-3 text-right font-medium text-blue-600">${item.accidents.toLocaleString()}건</td>
+                    <td class="px-4 py-3 text-right font-medium text-red-600">${item.deaths}명</td>
+                    <td class="px-4 py-3 text-right font-medium text-amber-600">${item.cfr}%</td>
+                </tr>
+            `).join('');
+
+            // Detailed Cards
+            const grid = document.getElementById('detailedCardsGrid');
+            grid.innerHTML = trafficData.map(item => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="px-3 py-1 bg-slate-900 text-white text-xs font-bold rounded-full">${item.rank}위 - ${item.month}</span>
+                        <div class="text-sm text-slate-500 font-medium">
+                            사고 <span class="text-blue-600 font-bold">${item.accidents.toLocaleString()}건</span> | 
+                            사망 <span class="text-red-600 font-bold">${item.deaths}명</span> | 
+                            치사율 <span class="text-amber-600 font-bold">${item.cfr}%</span>
+                        </div>
+                    </div>
+                    <div class="space-y-3 text-sm text-slate-600">
+                        <p><strong><i data-lucide="zap" class="w-4 h-4 inline text-amber-500 mr-1"></i>일별 통계 특징:</strong> ${item.dailyFeature}</p>
+                        <p class="bg-white p-3 rounded-lg border border-slate-100"><strong><i data-lucide="info" class="w-4 h-4 inline text-blue-500 mr-1"></i>데이터 시사점:</strong> ${item.implication}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- Initialize Charts ---
+        function initCharts() {
+            // Sort by chronological order for charts
+            const sortedByMonth = [...trafficData].sort((a, b) => parseInt(a.month) - parseInt(b.month));
+
+            // Accident Count Chart
+            const accidentCtx = document.getElementById('monthlyAccidentChart').getContext('2d');
+            new Chart(accidentCtx, {
+                type: 'bar',
+                data: {
+                    labels: sortedByMonth.map(d => d.month),
+                    datasets: [{
+                        label: '사고 발생 건수',
+                        data: sortedByMonth.map(d => d.accidents),
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: false, min: 10000 }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // CFR Chart
+            const cfrCtx = document.getElementById('monthlyCfrChart').getContext('2d');
+            new Chart(cfrCtx, {
+                type: 'line',
+                data: {
+                    labels: sortedByMonth.map(d => d.month),
+                    datasets: [{
+                        label: '치사율 (%)',
+                        data: sortedByMonth.map(d => d.cfr),
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: false, min: 1.0, max: 1.7 }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        // --- Run on Load ---
+        window.onload = function() {
+            renderContent();
+            lucide.createIcons();
+            initCharts();
+        };
+    </script>
+</body>
+</html>
