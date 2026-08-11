@@ -102,33 +102,33 @@
                 },
                 {
                     id: 3,
-                    title: "지역별 상권 분석 및 창업 생존율 리포트",
-                    category: "Commercial Data Analysis",
+                    title: "지역별 범죄율 통계 분석 보고서",
+                    category: "Crime Rate Statistics",
                     date: "2026. 09",
-                    source: "소상공인진흥공단 데이터",
+                    source: "경찰청 및 통계청 데이터",
                     link: "data3/index.html",
-                    iconName: "store",
-                    iconColor: "text-purple-500",
-                    shortDesc: "소상공인진흥공단 상권 정보를 바탕으로 업종별 창업 생존율과 요식업 트렌드를 분석한 보고서입니다.",
+                    iconName: "shield-alert",
+                    iconColor: "text-red-500",
+                    shortDesc: "경찰청 범죄 통계 데이터를 활용하여 지역별 범죄율 추이와 치안 안전 요인을 분석한 보고서입니다.",
                     content: (
                         <div className="space-y-4">
                             <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                                <strong>목적:</strong> 창업을 희망하는 예비 소상공인들에게 객관적인 지표를 제공하고, 지역별·업종별 생존율에 영향을 미치는 핵심 요인을 파악합니다.
+                                <strong>목적:</strong> 지역별 범죄 발생 현황과 치안 환경의 상관관계를 분석하여, 안전한 주거 및 생활 환경 조성을 위한 개선 방향을 제시합니다.
                             </p>
-                            <div className="bg-purple-50 dark:bg-purple-900/30 p-4 rounded-lg">
-                                <h4 className="font-semibold text-purple-800 dark:text-purple-300 flex items-center mb-2">
+                            <div className="bg-red-50 dark:bg-red-900/30 p-4 rounded-lg">
+                                <h4 className="font-semibold text-red-800 dark:text-red-300 flex items-center mb-2">
                                     <i data-lucide="database" className="w-4 h-4 mr-2"></i> 활용 데이터
                                 </h4>
-                                <p className="text-sm text-purple-900 dark:text-purple-200">소상공인진흥공단 상권정보 및 점포이력 데이터</p>
+                                <p className="text-sm text-red-900 dark:text-red-200">경찰청 범죄통계 및 통계청 지역별 치안 인프라 데이터</p>
                             </div>
                             <h4 className="font-semibold text-slate-800 dark:text-slate-200 mt-4 border-b dark:border-slate-700 pb-2">주요 분석 결과</h4>
                             <ul className="list-disc list-inside text-slate-600 dark:text-slate-400 space-y-2 text-sm">
-                                <li>개업 후 3년 차 폐업률이 가장 높은 업종과 그 원인(임대료 및 경쟁률) 분석</li>
-                                <li>유동인구 대비 점포 수가 적은 숨은 창업 유망 지역 발굴</li>
-                                <li>주말 및 평일 상권 이용객 성향 차이를 반영한 맞춤형 마케팅 전략 제안</li>
+                                <li>CCTV 밀집도와 야간 범죄 발생 건수 간의 역상관관계 도출</li>
+                                <li>지역별 인구 대비 범죄 발생 비율 및 시간대별 특성 분석</li>
+                                <li><strong>개선 제안:</strong> 취약 지역 내 스마트 보안등 확충 및 방범 순찰 노선 최적화</li>
                             </ul>
                             <div className="mt-6 p-4 border border-slate-200 dark:border-slate-700 rounded-lg flex items-center justify-center bg-slate-50 dark:bg-slate-800 h-40">
-                                <span className="text-slate-400 dark:text-slate-500 italic">[여기에 상권 분석 통계 그래프가 들어갑니다]</span>
+                                <span className="text-slate-400 dark:text-slate-500 italic">[여기에 범죄율 통계 및 지도 시각화가 들어갑니다]</span>
                             </div>
                         </div>
                     )
