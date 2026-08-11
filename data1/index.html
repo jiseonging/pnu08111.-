@@ -1,293 +1,407 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>부산 지역 대학 경쟁률 및 취업률 심층 분석 대시보드</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- React & ReactDOM CDN -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <!-- Babel Standalone -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <!-- Recharts CDN -->
-    <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
-</head>
-<body class="bg-slate-50 font-sans pb-12">
-    <div id="root"></div>
+import React, { useState } from 'react';
+import { 
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, 
+  ScatterChart, Scatter, ZAxis, Legend, Cell, ReferenceLine
+} from 'recharts';
+import { 
+  Building2, Users, GraduationCap, TrendingUp, Info, 
+  BookOpen, AlertCircle, FileText, ChevronRight, Home
+} from 'lucide-react';
 
-    <script type="text/babel">
-        const { useState } = React;
-        const { 
-            BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip: RechartsTooltip, ResponsiveContainer, 
-            ScatterChart, Scatter, ZAxis, Legend, ReferenceLine 
-        } = Recharts;
+// --- Data Constants ---
+const generalUnivs = [
+  { name: '부산대학교', type: '국립', comp: 8.6, emp: 59.8, category: '국립' },
+  { name: '국립부경대학교', type: '국립', comp: 7.3, emp: 56.6, category: '국립' },
+  { name: '부산가톨릭대학교', type: '사립', comp: 6.8, emp: 70.9, category: '사립' },
+  { name: '국립한국해양대학교', type: '국립', comp: 6.7, emp: 73.4, category: '국립' },
+  { name: '경성대학교', type: '사립', comp: 6.5, emp: 56.6, category: '사립' },
+  { name: '동아대학교', type: '사립', comp: 6.2, emp: 60.0, category: '사립' },
+  { name: '동명대학교', type: '사립', comp: 6.0, emp: 61.2, category: '사립' },
+  { name: '부산교육대학교', type: '국립', comp: 5.4, emp: 56.4, category: '국립' },
+  { name: '동의대학교', type: '사립', comp: 5.2, emp: 61.3, category: '사립' },
+  { name: '고신대학교', type: '사립', comp: 5.1, emp: 72.6, category: '사립' },
+  { name: '신라대학교', type: '사립', comp: 5.1, emp: 59.4, category: '사립' },
+  { name: '동서대학교', type: '사립', comp: 5.0, emp: 61.9, category: '사립' },
+  { name: '영산대학교', type: '사립', comp: 3.7, emp: 65.2, category: '사립' },
+  { name: '부산외국어대학교', type: '사립', comp: 3.5, emp: 58.8, category: '사립' },
+  { name: '화신사이버대학교', type: '사립', comp: 1.7, emp: 69.3, category: '사립' },
+  { name: '부산디지털대학교', type: '사립', comp: 1.0, emp: 68.6, category: '사립' },
+  { name: '인제대 제2캠퍼스', type: '사립', comp: 0.0, emp: 0.0, category: '사립' },
+];
 
-        // --- Data Constants ---
-        const generalUnivs = [
-            { name: '부산대학교', type: '국립', comp: 8.6, emp: 59.8 },
-            { name: '국립부경대학교', type: '국립', comp: 7.3, emp: 56.6 },
-            { name: '부산가톨릭대학교', type: '사립', comp: 6.8, emp: 70.9 },
-            { name: '국립한국해양대학교', type: '국립', comp: 6.7, emp: 73.4 },
-            { name: '경성대학교', type: '사립', comp: 6.5, emp: 56.6 },
-            { name: '동아대학교', type: '사립', comp: 6.2, emp: 60.0 },
-            { name: '동명대학교', type: '사립', comp: 6.0, emp: 61.2 },
-            { name: '부산교육대학교', type: '국립', comp: 5.4, emp: 56.4 },
-            { name: '동의대학교', type: '사립', comp: 5.2, emp: 61.3 },
-            { name: '고신대학교', type: '사립', comp: 5.1, emp: 72.6 },
-            { name: '신라대학교', type: '사립', comp: 5.1, emp: 59.4 },
-            { name: '동서대학교', type: '사립', comp: 5.0, emp: 61.9 },
-            { name: '영산대학교', type: '사립', comp: 3.7, emp: 65.2 },
-            { name: '부산외국어대학교', type: '사립', comp: 3.5, emp: 58.8 },
-            { name: '화신사이버대학교', type: '사립', comp: 1.7, emp: 69.3 },
-            { name: '부산디지털대학교', type: '사립', comp: 1.0, emp: 68.6 },
-            { name: '인제대 제2캠퍼스', type: '사립', comp: 0.0, emp: 0.0 },
-        ];
+const professionalUnivs = [
+  { name: '부산보건대학교', type: '전문대학', comp: 9.7, emp: 73.5, category: '일반전문' },
+  { name: '대동대학교', type: '전문대학', comp: 9.3, emp: 74.0, category: '일반전문' },
+  { name: '동의과학대학교', type: '전문대학', comp: 9.0, emp: 73.1, category: '일반전문' },
+  { name: '경남정보대학교', type: '전문대학', comp: 7.4, emp: 73.6, category: '일반전문' },
+  { name: '부산여자대학교', type: '전문대학', comp: 5.9, emp: 66.0, category: '일반전문' },
+  { name: '부산과학기술대학교', type: '전문대학', comp: 5.4, emp: 69.1, category: '일반전문' },
+  { name: '부산경상대학교', type: '전문대학', comp: 3.4, emp: 65.3, category: '일반전문' },
+  { name: '부산예술대학교', type: '전문대학', comp: 2.4, emp: 38.2, category: '일반전문' },
+  { name: '폴리텍 VII 부산', type: '기능대학', comp: 1.7, emp: 77.6, category: '기능대학' },
+  { name: '동부산대학교', type: '전문대학', comp: 0.0, emp: 0.0, category: '일반전문' },
+  { name: '성심외국어대학', type: '전문대학', comp: 0.0, emp: 0.0, category: '일반전문' },
+  { name: '폴리텍 VII 동부산', type: '기능대학', comp: 0.0, emp: 0.0, category: '기능대학' },
+];
 
-        const professionalUnivs = [
-            { name: '부산보건대학교', type: '전문대학', comp: 9.7, emp: 73.5 },
-            { name: '대동대학교', type: '전문대학', comp: 9.3, emp: 74.0 },
-            { name: '동의과학대학교', type: '전문대학', comp: 9.0, emp: 73.1 },
-            { name: '경남정보대학교', type: '전문대학', comp: 7.4, emp: 73.6 },
-            { name: '부산여자대학교', type: '전문대학', comp: 5.9, emp: 66.0 },
-            { name: '부산과학기술대학교', type: '전문대학', comp: 5.4, emp: 69.1 },
-            { name: '부산경상대학교', type: '전문대학', comp: 3.4, emp: 65.3 },
-            { name: '부산예술대학교', type: '전문대학', comp: 2.4, emp: 38.2 },
-            { name: '폴리텍 VII 부산', type: '기능대학', comp: 1.7, emp: 77.6 },
-            { name: '동부산대학교', type: '전문대학', comp: 0.0, emp: 0.0 },
-            { name: '성심외국어대학', type: '전문대학', comp: 0.0, emp: 0.0 },
-            { name: '폴리텍 VII 동부산', type: '기능대학', comp: 0.0, emp: 0.0 },
-        ];
+// Combine and filter out valid data for overall scatter chart (comp > 0 and emp > 0)
+const validGeneral = generalUnivs.filter(u => u.comp > 0 && u.emp > 0);
+const validProfessional = professionalUnivs.filter(u => u.comp > 0 && u.emp > 0);
+const allValidUnivs = [
+  ...validGeneral.map(u => ({ ...u, group: '일반대학교' })),
+  ...validProfessional.map(u => ({ ...u, group: '전문대학교' }))
+];
 
-        const validGeneral = generalUnivs.filter(u => u.comp > 0 && u.emp > 0);
-        const validProfessional = professionalUnivs.filter(u => u.comp > 0 && u.emp > 0);
+// Colors
+const COLORS = {
+  국립: '#3b82f6', // blue-500
+  사립: '#10b981', // emerald-500
+  전문대학: '#f59e0b', // amber-500
+  기능대학: '#ef4444', // red-500
+};
 
-        const COLORS = {
-            국립: '#3b82f6',
-            사립: '#10b981',
-            전문대학: '#f59e0b',
-            기능대학: '#ef4444',
-        };
+// --- Custom Components ---
 
-        const CustomTooltip = ({ active, payload }) => {
-            if (active && payload && payload.length) {
-                const data = payload[0].payload;
-                return (
-                    <div className="bg-white p-4 border border-slate-200 shadow-lg rounded-lg">
-                        <p className="font-bold text-slate-800 mb-1">{data.name}</p>
-                        <div className="text-sm text-slate-600">
-                            <p><span className="font-semibold">설립유형:</span> {data.type}</p>
-                            <p><span className="font-semibold text-indigo-600">경쟁률:</span> {data.comp}:1</p>
-                            <p><span className="font-semibold text-emerald-600">취업률:</span> {data.emp}%</p>
-                        </div>
-                    </div>
-                );
-            }
-            return null;
-        };
+const CustomTooltip = ({ active, payload }) => {
+  if (active && payload && payload.length) {
+    const data = payload[0].payload;
+    return (
+      <div className="bg-white p-4 border border-slate-200 shadow-lg rounded-lg outline-none">
+        <p className="font-bold text-slate-800 mb-1">{data.name}</p>
+        <div className="text-sm text-slate-600">
+          <p><span className="font-semibold text-slate-700">설립유형:</span> {data.type}</p>
+          <p><span className="font-semibold text-indigo-600">경쟁률:</span> {data.comp}:1</p>
+          <p><span className="font-semibold text-emerald-600">취업률:</span> {data.emp}%</p>
+        </div>
+      </div>
+    );
+  }
+  return null;
+};
 
-        function App() {
-            const [activeTab, setActiveTab] = useState('overview');
+const StatCard = ({ icon: Icon, title, value, subtitle, colorClass }) => (
+  <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-100 flex items-center gap-4 transition-transform hover:-translate-y-1 hover:shadow-md">
+    <div className={`p-4 rounded-lg ${colorClass} bg-opacity-10`}>
+      <Icon className={`w-8 h-8 ${colorClass.replace('bg-', 'text-')}`} />
+    </div>
+    <div>
+      <h3 className="text-sm font-medium text-slate-500">{title}</h3>
+      <div className="text-2xl font-bold text-slate-800 my-1">{value}</div>
+      <p className="text-xs text-slate-500">{subtitle}</p>
+    </div>
+  </div>
+);
 
-            return (
-                <div className="min-h-screen bg-slate-50 font-sans">
-                    <header className="bg-indigo-900 text-white pt-8 pb-24 px-6 relative">
-                        <div className="max-w-6xl mx-auto">
-                            <div className="flex justify-between items-center mb-6">
-                                <span className="px-3 py-1 bg-indigo-800 text-indigo-200 text-xs font-semibold rounded-full border border-indigo-700">
-                                    2024-2026 교육 지표 분석
-                                </span>
-                                <a 
-                                    href="../index.html" 
-                                    className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-800 hover:bg-indigo-700 text-indigo-100 text-xs font-semibold rounded-lg border border-indigo-700 transition-colors shadow-sm"
-                                >
-                                    🏠 홈으로 이동
-                                </a>
-                            </div>
-                            <h1 className="text-3xl md:text-4xl font-bold mb-4">부산 지역 대학 경쟁률 및 취업률 심층 분석 보고서</h1>
-                            <p className="text-indigo-200 max-w-2xl text-sm md:text-base">
-                                학령인구 감소와 지역 대학 구조적 환경을 고려한 일반대학교 및 전문대학교 경쟁력 지표 심층 분석
-                            </p>
-                        </div>
-                    </header>
+// --- Main App Component ---
+export default function App() {
+  const [activeTab, setActiveTab] = useState('overview');
 
-                    <main className="max-w-6xl mx-auto px-4 sm:px-6 -mt-12 relative z-20">
-                        {/* Stat Cards */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                            <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
-                                <div className="text-xs text-slate-500 font-medium">분석 대상 대학</div>
-                                <div className="text-2xl font-bold text-slate-800 my-1">29개교</div>
-                                <div className="text-xs text-slate-500">일반대 17개 / 전문대 12개</div>
-                            </div>
-                            <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
-                                <div className="text-xs text-slate-500 font-medium">최고 경쟁률 (전문대)</div>
-                                <div className="text-2xl font-bold text-rose-600 my-1">9.7 : 1</div>
-                                <div className="text-xs text-slate-500">부산보건대학교 (보건·간호)</div>
-                            </div>
-                            <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
-                                <div className="text-xs text-slate-500 font-medium">최고 취업률 (전체)</div>
-                                <div className="text-2xl font-bold text-emerald-600 my-1">77.6%</div>
-                                <div className="text-xs text-slate-500">한국폴리텍VII 부산캠퍼스</div>
-                            </div>
-                            <div className="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
-                                <div className="text-xs text-slate-500 font-medium">국립대 최고 경쟁률</div>
-                                <div className="text-2xl font-bold text-indigo-600 my-1">8.6 : 1</div>
-                                <div className="text-xs text-slate-500">부산대학교 (취업률 59.8%)</div>
-                            </div>
-                        </div>
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans pb-12">
+      {/* Header */}
+      <header className="bg-indigo-900 text-white pt-8 pb-24 px-6 relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+          <div className="absolute top-[-10%] right-[-5%] w-96 h-96 rounded-full bg-white blur-3xl"></div>
+          <div className="absolute bottom-[-10%] left-[-5%] w-64 h-64 rounded-full bg-blue-400 blur-3xl"></div>
+        </div>
+        <div className="max-w-6xl mx-auto relative z-10">
+          {/* Top Nav / Home Button */}
+          <div className="flex justify-between items-center mb-6">
+            <div className="inline-block px-3 py-1 bg-indigo-800 text-indigo-200 text-xs font-semibold rounded-full border border-indigo-700">
+              2024-2026 교육 지표 분석
+            </div>
+            <a 
+              href="../index.html" 
+              className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-800 hover:bg-indigo-700 text-indigo-100 text-xs font-semibold rounded-lg border border-indigo-700 transition-colors shadow-sm"
+            >
+              <Home className="w-4 h-4" />
+              홈으로 이동
+            </a>
+          </div>
 
-                        {/* Tabs */}
-                        <div className="bg-white rounded-t-xl shadow-sm border-b border-slate-200 flex overflow-x-auto">
-                            {[
-                                { id: 'overview', label: '종합 요약' },
-                                { id: 'general', label: '일반대학교 분석' },
-                                { id: 'professional', label: '전문대학교 분석' },
-                                { id: 'insight', label: '결론 및 시사점' },
-                            ].map((tab) => (
-                                <button
-                                    key={tab.id}
-                                    onClick={() => setActiveTab(tab.id)}
-                                    className={`whitespace-nowrap px-6 py-4 text-sm font-semibold transition-colors border-b-2 ${
-                                        activeTab === tab.id 
-                                            ? 'border-indigo-600 text-indigo-700 bg-indigo-50/30' 
-                                            : 'border-transparent text-slate-500 hover:text-slate-700'
-                                    }`}
-                                >
-                                    {tab.label}
-                                </button>
-                            ))}
-                        </div>
+          <h1 className="text-3xl md:text-4xl font-bold mb-4 tracking-tight">부산 지역 대학 경쟁률 및 취업률 심층 분석 보고서</h1>
+          <p className="text-indigo-200 max-w-2xl text-sm md:text-base leading-relaxed">
+            급격한 학령인구 감소와 지역 대학의 구조적 환경을 고려하여, 일반대학교 및 전문대학교의 핵심 경쟁력 지표를 데이터 기반으로 심층 분석합니다.
+          </p>
+        </div>
+      </header>
 
-                        {/* Tab Contents */}
-                        <div className="bg-white p-6 md:p-8 rounded-b-xl shadow-sm border border-t-0 border-slate-200 min-h-[500px]">
-                            {activeTab === 'overview' && (
-                                <div>
-                                    <h2 className="text-2xl font-bold text-slate-800 mb-4 border-l-4 border-indigo-600 pl-4">전체 대학 경쟁률 및 취업률 매핑</h2>
-                                    <p className="text-slate-600 mb-6 text-sm">
-                                        부산 지역 소재 일반대학교와 전문대학교의 경쟁률(X축)과 취업률(Y축) 상관관계 산점도입니다.
-                                    </p>
-                                    <div className="h-[400px] w-full bg-slate-50 p-4 rounded-xl border border-slate-100 mb-4">
-                                        <ResponsiveContainer width="100%" height="100%">
-                                            <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 0 }}>
-                                                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                                                <XAxis type="number" dataKey="comp" name="경쟁률" unit=":1" domain={[0, 10]} />
-                                                <YAxis type="number" dataKey="emp" name="취업률" unit="%" domain={[30, 80]} />
-                                                <ZAxis type="category" dataKey="name" name="학교명" />
-                                                <RechartsTooltip content={<CustomTooltip />} />
-                                                <Legend verticalAlign="top" height={36}/>
-                                                <Scatter name="일반대(국립)" data={validGeneral.filter(d=>d.type==='국립')} fill={COLORS['국립']} />
-                                                <Scatter name="일반대(사립)" data={validGeneral.filter(d=>d.type==='사립')} fill={COLORS['사립']} />
-                                                <Scatter name="전문대학" data={validProfessional.filter(d=>d.type==='전문대학')} fill={COLORS['전문대학']} />
-                                                <Scatter name="기능대학" data={validProfessional.filter(d=>d.type==='기능대학')} fill={COLORS['기능대학']} />
-                                            </ScatterChart>
-                                        </ResponsiveContainer>
-                                    </div>
-                                    <div className="bg-blue-50 text-blue-800 p-4 rounded-lg text-sm">
-                                        📌 <strong>시계열 상정 특이사항:</strong> 2025~2026년 지표가 2024년과 동일하게 유지되는 <strong>'지표의 고착화'</strong> 상황을 상정하여 분석되었습니다.
-                                    </div>
-                                </div>
-                            )}
+      {/* Main Content Area */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 -mt-12 relative z-20">
+        
+        {/* Summary Stat Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <StatCard 
+            icon={Building2} title="분석 대상 대학" value="29개교" 
+            subtitle="일반대 17개 / 전문대 12개" colorClass="bg-blue-500 text-blue-600" 
+          />
+          <StatCard 
+            icon={Users} title="최고 경쟁률 (전문대)" value="9.7 : 1" 
+            subtitle="부산보건대학교 (보건/간호 특화)" colorClass="bg-rose-500 text-rose-600" 
+          />
+          <StatCard 
+            icon={GraduationCap} title="최고 취업률 (전체)" value="77.6%" 
+            subtitle="한국폴리텍 VII 대학 부산캠퍼스" colorClass="bg-emerald-500 text-emerald-600" 
+          />
+          <StatCard 
+            icon={TrendingUp} title="국립대 최고 경쟁률" value="8.6 : 1" 
+            subtitle="부산대학교 (취업률 59.8%)" colorClass="bg-indigo-500 text-indigo-600" 
+          />
+        </div>
 
-                            {activeTab === 'general' && (
-                                <div>
-                                    <h2 className="text-2xl font-bold text-slate-800 mb-4 border-l-4 border-blue-500 pl-4">부산 지역 일반대학교 데이터 분석</h2>
-                                    <p className="text-slate-600 mb-6 text-sm">
-                                        국립대학교의 브랜드 파워와 보건·의료 특성화 사립대학의 성과가 뚜렷한 대조를 이룹니다.
-                                    </p>
-                                    <div className="overflow-x-auto border border-slate-200 rounded-lg">
-                                        <table className="w-full text-sm text-left">
-                                            <thead className="bg-slate-100 text-slate-700 font-semibold uppercase text-xs">
-                                                <tr>
-                                                    <th className="px-4 py-3">학교명</th>
-                                                    <th className="px-4 py-3">설립유형</th>
-                                                    <th className="px-4 py-3 text-right">경쟁률</th>
-                                                    <th className="px-4 py-3 text-right">취업률 (%)</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {generalUnivs.map((univ, idx) => (
-                                                    <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50">
-                                                        <td className="px-4 py-3 font-medium text-slate-800">{univ.name}</td>
-                                                        <td className="px-4 py-3 text-slate-500">{univ.type}</td>
-                                                        <td className="px-4 py-3 text-right font-medium text-indigo-600">{univ.comp.toFixed(1)}</td>
-                                                        <td className="px-4 py-3 text-right font-medium text-emerald-600">{univ.emp.toFixed(1)}%</td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            )}
+        {/* Navigation Tabs */}
+        <div className="bg-white rounded-t-xl shadow-sm border-b border-slate-200 flex overflow-x-auto hide-scrollbar">
+          {[
+            { id: 'overview', label: '종합 요약', icon: FileText },
+            { id: 'general', label: '일반대학교 분석', icon: Building2 },
+            { id: 'professional', label: '전문대학교 분석', icon: BookOpen },
+            { id: 'insight', label: '결론 및 시사점', icon: AlertCircle },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center whitespace-nowrap px-6 py-4 text-sm font-medium transition-colors border-b-2 ${
+                activeTab === tab.id 
+                  ? 'border-indigo-600 text-indigo-700 bg-indigo-50/30' 
+                  : 'border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <tab.icon className="w-4 h-4 mr-2" />
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
-                            {activeTab === 'professional' && (
-                                <div>
-                                    <h2 className="text-2xl font-bold text-slate-800 mb-4 border-l-4 border-amber-500 pl-4">부산 지역 전문대학교 데이터 분석</h2>
-                                    <div className="grid md:grid-cols-2 gap-6 mb-6">
-                                        <div className="bg-rose-50 border border-rose-100 p-5 rounded-xl">
-                                            <h3 className="font-bold text-rose-800 mb-2">보건/간호 계열 쏠림 현상</h3>
-                                            <p className="text-xs text-rose-700 leading-relaxed">
-                                                부산보건대(9.7:1), 대동대(9.3:1), 동의과학대(9.0:1) 등 간호/보건 계열에 입시 수요가 집중되고 있습니다.
-                                            </p>
-                                        </div>
-                                        <div className="bg-emerald-50 border border-emerald-100 p-5 rounded-xl">
-                                            <h3 className="font-bold text-emerald-800 mb-2">전문기술 교육 성과 (Outlier)</h3>
-                                            <p className="text-xs text-emerald-700 leading-relaxed">
-                                                한국폴리텍VII 부산캠퍼스가 77.6%로 지역 전체 최고 취업률을 기록하며 높은 노동시장 부가가치를 입증했습니다.
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div className="overflow-x-auto border border-slate-200 rounded-lg">
-                                        <table className="w-full text-sm text-left">
-                                            <thead className="bg-slate-100 text-slate-700 font-semibold uppercase text-xs">
-                                                <tr>
-                                                    <th className="px-4 py-3">학교명</th>
-                                                    <th className="px-4 py-3">학교종류</th>
-                                                    <th className="px-4 py-3 text-right">경쟁률</th>
-                                                    <th className="px-4 py-3 text-right">취업률 (%)</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {professionalUnivs.map((univ, idx) => (
-                                                    <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50">
-                                                        <td className="px-4 py-3 font-medium text-slate-800">{univ.name}</td>
-                                                        <td className="px-4 py-3 text-slate-500">{univ.type}</td>
-                                                        <td className="px-4 py-3 text-right font-medium text-indigo-600">{univ.comp.toFixed(1)}</td>
-                                                        <td className="px-4 py-3 text-right font-medium text-emerald-600">{univ.emp.toFixed(1)}%</td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            )}
-
-                            {activeTab === 'insight' && (
-                                <div>
-                                    <h2 className="text-2xl font-bold text-slate-800 mb-6 border-l-4 border-purple-500 pl-4">결론 및 정책 제언</h2>
-                                    <div className="space-y-4">
-                                        <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                                            <h3 className="font-bold text-slate-800 mb-2">⚖️ Prestige vs. Practicality: 국립과 사립의 명암</h3>
-                                            <p className="text-sm text-slate-600 leading-relaxed">
-                                                국립대학은 높은 경쟁률로 우수 자원을 확보하나 대다수 취업률이 60%를 밑돕니다. 반면 부산가톨릭대, 고신대 등 실무 중심 사립대학은 70% 이상의 고취업률을 기록하고 있습니다.
-                                            </p>
-                                        </div>
-                                        <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                                            <h3 className="font-bold text-slate-800 mb-2">💡 구조적 고착화와 향후 과제</h3>
-                                            <p className="text-sm text-slate-600 leading-relaxed">
-                                                취업률 60% 미만인 대학들은 폴리텍 부산캠퍼스(77.6%)나 대동대(74.0%)의 산학 협력 모델을 벤치마킹하여 전통적 학문 구조에서 벗어난 체질 개선이 필수적입니다.
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </main>
+        {/* Tab Content */}
+        <div className="bg-white p-6 md:p-8 rounded-b-xl shadow-sm border border-t-0 border-slate-200 min-h-[500px]">
+          
+          {/* TAB 1: OVERVIEW */}
+          {activeTab === 'overview' && (
+            <div className="animate-in fade-in duration-500">
+              <div className="mb-10">
+                <h2 className="text-2xl font-bold text-slate-800 mb-4 border-l-4 border-indigo-600 pl-4">분석 개요 및 데이터 매핑 (전체 대학)</h2>
+                <p className="text-slate-600 mb-6 leading-relaxed">
+                  본 보고서는 교육 수요자 및 정책 입안자들에게 객관적인 통찰을 제공하기 위해 작성되었습니다. 
+                  아래 산점도는 부산 지역 대학들의 <strong>경쟁률(X축)</strong>과 <strong>취업률(Y축)</strong>의 상관관계를 보여줍니다.
+                </p>
+                
+                <div className="h-[400px] w-full bg-slate-50 p-4 rounded-xl border border-slate-100 mb-4">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                      <XAxis type="number" dataKey="comp" name="경쟁률" unit=":1" stroke="#64748b" domain={[0, 10]} />
+                      <YAxis type="number" dataKey="emp" name="취업률" unit="%" stroke="#64748b" domain={[30, 80]} />
+                      <ZAxis type="category" dataKey="name" name="학교명" />
+                      <RechartsTooltip content={<CustomTooltip />} cursor={{ strokeDasharray: '3 3' }} />
+                      <Legend verticalAlign="top" height={36}/>
+                      <Scatter name="일반대학교 (국립)" data={validGeneral.filter(d=>d.type==='국립')} fill={COLORS['국립']} />
+                      <Scatter name="일반대학교 (사립)" data={validGeneral.filter(d=>d.type==='사립')} fill={COLORS['사립']} />
+                      <Scatter name="전문대학" data={validProfessional.filter(d=>d.type==='전문대학')} fill={COLORS['전문대학']} shape="triangle" />
+                      <Scatter name="기능대학(폴리텍)" data={validProfessional.filter(d=>d.type==='기능대학')} fill={COLORS['기능대학']} shape="star" />
+                      
+                      {/* Average Lines */}
+                      <ReferenceLine x={5.6} stroke="#94a3b8" strokeDasharray="3 3" label={{ position: 'top', value: '평균 경쟁률', fill: '#94a3b8', fontSize: 12 }} />
+                      <ReferenceLine y={64.5} stroke="#94a3b8" strokeDasharray="3 3" label={{ position: 'right', value: '평균 취업률', fill: '#94a3b8', fontSize: 12 }} />
+                    </ScatterChart>
+                  </ResponsiveContainer>
                 </div>
-            );
-        }
+                <div className="flex items-start gap-2 bg-blue-50 text-blue-800 p-4 rounded-lg text-sm">
+                  <Info className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                  <p>
+                    <strong>시계열 상정 특이사항:</strong> 급격한 학령인구 감소와 구조적 환경을 고려해 2025-2026년 지표가 2024년과 동일하게 유지되는 <strong>'지표의 고착화'</strong> 상황을 상정했습니다.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
 
-        ReactDOM.render(<App />, document.getElementById('root'));
-    </script>
-</body>
-</html>
+          {/* TAB 2: GENERAL UNIVERSITIES */}
+          {activeTab === 'general' && (
+            <div className="animate-in fade-in duration-500">
+              <h2 className="text-2xl font-bold text-slate-800 mb-4 border-l-4 border-blue-500 pl-4">부산 지역 일반대학교 데이터 분석</h2>
+              <p className="text-slate-600 mb-8">
+                국립대학교의 강력한 브랜드 파워와 보건·의료 특성화 사립대학의 실용적 성과가 뚜렷한 대조를 보이고 있습니다.
+              </p>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div className="bg-slate-50 p-6 rounded-xl border border-slate-100">
+                  <h3 className="font-bold text-slate-800 mb-3 flex items-center"><TrendingUp className="w-5 h-5 mr-2 text-indigo-600"/> 경쟁률 우위 분석</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                    상위 3개교는 <strong>부산대학교(8.6:1)</strong>, <strong>국립부경대학교(7.3:1)</strong>, <strong>부산가톨릭대학교(6.8:1)</strong>로 집계되었습니다. 국립대 선호 현상과 보건 계열 강세가 입시 시장의 주된 동인입니다.
+                  </p>
+                  <div className="h-[250px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={validGeneral.sort((a,b)=>b.comp - a.comp).slice(0, 5)} layout="vertical" margin={{top: 5, right: 30, left: 40, bottom: 5}}>
+                        <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                        <XAxis type="number" domain={[0, 10]}/>
+                        <YAxis dataKey="name" type="category" width={100} tick={{fontSize: 12}} />
+                        <RechartsTooltip cursor={{fill: '#f1f5f9'}} />
+                        <Bar dataKey="comp" name="경쟁률" fill="#818cf8" radius={[0, 4, 4, 0]} label={{ position: 'right', fill: '#4f46e5', fontSize: 12 }} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 p-6 rounded-xl border border-slate-100">
+                  <h3 className="font-bold text-slate-800 mb-3 flex items-center"><GraduationCap className="w-5 h-5 mr-2 text-emerald-600"/> 취업 성과 분석</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                    취업률 70% 이상인 <strong>국립한국해양대(73.4%)</strong>, <strong>고신대(72.6%)</strong>, <strong>부산가톨릭대(70.9%)</strong>는 해양, 보건의료 등 지역 산업 밀착형 전공의 강점을 입증합니다.
+                  </p>
+                  <div className="h-[250px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={validGeneral.sort((a,b)=>b.emp - a.emp).slice(0, 5)} layout="vertical" margin={{top: 5, right: 30, left: 40, bottom: 5}}>
+                        <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                        <XAxis type="number" domain={[0, 100]}/>
+                        <YAxis dataKey="name" type="category" width={110} tick={{fontSize: 12}} />
+                        <RechartsTooltip cursor={{fill: '#f1f5f9'}} />
+                        <Bar dataKey="emp" name="취업률(%)" fill="#34d399" radius={[0, 4, 4, 0]} label={{ position: 'right', fill: '#059669', fontSize: 12 }} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto border border-slate-200 rounded-lg">
+                <table className="w-full text-sm text-left">
+                  <thead className="bg-slate-100 text-slate-700 font-semibold uppercase">
+                    <tr>
+                      <th className="px-4 py-3">학교명</th>
+                      <th className="px-4 py-3">설립유형</th>
+                      <th className="px-4 py-3 text-right">경쟁률 (2024-2026)</th>
+                      <th className="px-4 py-3 text-right">취업률 (2024-2026)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {generalUnivs.map((univ, idx) => (
+                      <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50 last:border-0">
+                        <td className="px-4 py-3 font-medium text-slate-800">{univ.name}</td>
+                        <td className="px-4 py-3 text-slate-500">
+                          <span className={`px-2 py-1 rounded text-xs ${univ.type === '국립' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                            {univ.type}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right font-medium text-indigo-600">{univ.comp.toFixed(1)}</td>
+                        <td className="px-4 py-3 text-right font-medium text-emerald-600">{univ.emp.toFixed(1)}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: PROFESSIONAL UNIVERSITIES */}
+          {activeTab === 'professional' && (
+            <div className="animate-in fade-in duration-500">
+              <h2 className="text-2xl font-bold text-slate-800 mb-4 border-l-4 border-amber-500 pl-4">부산 지역 전문대학교 데이터 분석</h2>
+              <p className="text-slate-600 mb-8">
+                일반대학교 대비 압도적인 입시 경쟁률을 기록하거나, 실무 교육의 정점인 높은 취업률을 달성하며 '실익 중심'의 수요를 강력하게 흡수하고 있습니다.
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div className="bg-rose-50 border border-rose-100 rounded-xl p-6">
+                  <h3 className="text-lg font-bold text-rose-800 mb-2">보건/간호 계열의 입시 쏠림</h3>
+                  <p className="text-sm text-rose-700 leading-relaxed">
+                    경쟁률 <strong>9:1 이상</strong>의 고경쟁 그룹인 <strong>부산보건대학교(9.7:1)</strong>, <strong>대동대학교(9.3:1)</strong>, <strong>동의과학대학교(9.0:1)</strong>는 모두 간호/보건 특화 대학입니다. 
+                    극심한 취업난 속에서 면허 기반 전문직 진출 수요가 전문대로 집중되고 있습니다.
+                  </p>
+                </div>
+                <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-6">
+                  <h3 className="text-lg font-bold text-emerald-800 mb-2">전문기술 교육의 성과 (Outlier)</h3>
+                  <p className="text-sm text-emerald-700 leading-relaxed">
+                    취업률 측면에서는 <strong>한국폴리텍 VII 대학 부산캠퍼스(77.6%)</strong>가 지역 전체 교육기관 중 최고치를 기록했습니다. 
+                    학문 중심 일반대와 차별화된 '취업 밀착형 커리큘럼'의 높은 노동시장 부가가치를 입증합니다.
+                  </p>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto border border-slate-200 rounded-lg">
+                <table className="w-full text-sm text-left">
+                  <thead className="bg-slate-100 text-slate-700 font-semibold uppercase">
+                    <tr>
+                      <th className="px-4 py-3">학교명</th>
+                      <th className="px-4 py-3">학교종류</th>
+                      <th className="px-4 py-3 text-right">경쟁률 (2024-2026)</th>
+                      <th className="px-4 py-3 text-right">취업률 (2024-2026)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {professionalUnivs.map((univ, idx) => (
+                      <tr key={idx} className={`border-b border-slate-100 hover:bg-slate-50 last:border-0 ${univ.comp === 0 ? 'opacity-50' : ''}`}>
+                        <td className="px-4 py-3 font-medium text-slate-800">
+                          {univ.name} {univ.comp === 0 && <span className="text-xs text-red-500 ml-2">(미공시/폐교)</span>}
+                        </td>
+                        <td className="px-4 py-3 text-slate-500">
+                           <span className={`px-2 py-1 rounded text-xs ${univ.type === '기능대학' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
+                            {univ.type}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right font-medium text-indigo-600">{univ.comp.toFixed(1)}</td>
+                        <td className="px-4 py-3 text-right font-medium text-emerald-600">{univ.emp.toFixed(1)}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: INSIGHTS & CONCLUSION */}
+          {activeTab === 'insight' && (
+            <div className="animate-in fade-in duration-500">
+              <h2 className="text-2xl font-bold text-slate-800 mb-6 border-l-4 border-purple-500 pl-4">연도별 통계 추이 및 결론</h2>
+              
+              <div className="space-y-6">
+                <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
+                  <h3 className="text-xl font-bold text-slate-800 mb-4 flex items-center">
+                    <ChevronRight className="w-6 h-6 text-purple-600 mr-1"/> 
+                    Prestige vs. Practicality: 국립과 사립의 명암
+                  </h3>
+                  <p className="text-slate-600 leading-relaxed">
+                    부산 지역 <strong>국립대학</strong>은 높은 입시 경쟁률로 우수한 신입생을 확보하나, 취업률 지표에서는 대다수가 60%를 밑도는 정체 현상(부산대 59.8%, 부경대 56.6%)을 보이고 있습니다. 반면, <strong>실무 중심 사립대학</strong>(가톨릭대, 고신대)은 70% 이상의 고취업률로 내실을 다지고 있습니다.
+                  </p>
+                </div>
+
+                <div className="bg-white border border-slate-200 p-6 rounded-xl shadow-sm">
+                  <h3 className="text-xl font-bold text-slate-800 mb-4 flex items-center">
+                    <ChevronRight className="w-6 h-6 text-purple-600 mr-1"/> 
+                    전문대학과 일반대학의 성과 역전 및 지표 고착화
+                  </h3>
+                  <p className="text-slate-600 leading-relaxed mb-4">
+                    전체 평균 취업률에서 전문대학 그룹이 일반대학을 상회합니다. 이는 학위의 상징성보다 기술 습득을 선호하는 <strong>'실용 주의적 입시 경향'</strong>의 결과입니다. 
+                  </p>
+                  <p className="text-slate-600 leading-relaxed">
+                    또한 2024~2026년 수치의 정체는 부산 대학가가 <strong>'구조적 고착화'</strong> 단계에 진입했음을 의미합니다. 학령인구 감소 속에서 현재의 지표는 각 대학 특성화의 성패가 굳어진 결과입니다.
+                  </p>
+                </div>
+
+                <div className="bg-slate-800 text-white p-6 md:p-8 rounded-xl shadow-lg mt-8">
+                  <h3 className="text-2xl font-bold mb-4">결론 및 정책 제언</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+                    <div>
+                      <h4 className="text-lg font-semibold text-indigo-300 mb-2 border-b border-slate-600 pb-2">핵심 요약</h4>
+                      <p className="text-slate-300 text-sm leading-relaxed">
+                        대학 시장은 <strong>'국립대의 브랜드 가치'</strong>와 <strong>'전문/특성화 대학의 실익 가치'</strong>로 명확히 양분되었습니다. 전문대학 보건 계열과 기능대학의 기술 교육은 '산업-교육 미스매치'를 성공적으로 해소하며 높은 취업 성과를 거두고 있습니다.
+                      </p>
+                    </div>
+                    <div>
+                      <h4 className="text-lg font-semibold text-emerald-300 mb-2 border-b border-slate-600 pb-2">운영 제언</h4>
+                      <p className="text-slate-300 text-sm leading-relaxed">
+                        취업률 60% 미만의 주요 대학들은 <strong>지역 최고 취업률을 기록한 폴리텍 부산캠퍼스와 대동대의 산학 협력 모델을 벤치마킹</strong>해야 합니다. 전통적 학문 구조에서 벗어나 졸업생의 실질적 사회 진출 역량을 강화하는 특성화 전략과 과감한 체질 개선이 필수적입니다.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
+      </main>
+      
+      <footer className="text-center text-slate-500 text-sm mt-12 pb-8">
+        &copy; 2024-2026 부산 지역 대학 경쟁력 심층 분석 리포트. All Data Analyzed.
+      </footer>
+    </div>
+  );
+}
